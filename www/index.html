@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#060b16">
+  <title>ZLMediaKit 控制台</title>
+  <meta name="description" content="ZLMediaKit 图形控制台：直播流、拉流代理、录像回放、会话与服务器配置，一站式管理。">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('zlm.theme');
+        var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = saved || (dark ? 'dark' : 'light');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div id="app" class="app" hidden>
+    <div id="sidebarHost"></div>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="app-main">
+      <header class="topbar" id="topbar"></header>
+      <main class="view" id="view" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <section class="auth-screen" id="authScreen" hidden aria-label="连接 ZLMediaKit 控制台">
+    <div class="auth-glow auth-glow-a" aria-hidden="true"></div>
+    <div class="auth-glow auth-glow-b" aria-hidden="true"></div>
+    <div class="auth-grid" aria-hidden="true"></div>
+    <div class="auth-wrap">
+      <div class="auth-intro">
+        <div class="auth-brand">
+          <span class="brand-mark brand-mark-lg" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <rect width="40" height="40" rx="12" fill="url(#brandGrad)"/>
+              <path d="M14 19.2v1.6M18 16.5v7M22 13.5v13M26 17.5v5" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="20" cy="20" r="14" stroke="white" stroke-opacity=".28" stroke-width="1.2"/>
+              <defs><linearGradient id="brandGrad" x1="0" y1="0" x2="40" y2="40"><stop stop-color="#5b8cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+            </svg>
+          </span>
+          <div>
+            <strong>ZLMediaKit</strong>
+            <span>WEB CONSOLE</span>
+          </div>
+        </div>
+        <div class="auth-intro-copy">
+          <span class="auth-kicker"><i></i> 流媒体服务控制台</span>
+          <h1>让每一路画面<br>都清晰可控。</h1>
+          <p>把直播流、拉流代理、录像回放和服务器配置收进同一个工作台。连接一次，状态、播放与管理全部触手可及。</p>
+        </div>
+        <ul class="auth-points">
+          <li>
+            <span class="auth-point-icon"><svg class="icon"><use href="#i-activity"></use></svg></span>
+            <div><strong>实时运行态势</strong><span>线程负载、流量与会话一目了然</span></div>
+          </li>
+          <li>
+            <span class="auth-point-icon"><svg class="icon"><use href="#i-play"></use></svg></span>
+            <div><strong>多协议即点即播</strong><span>WebRTC / FLV / HLS 一键切换</span></div>
+          </li>
+          <li>
+            <span class="auth-point-icon"><svg class="icon"><use href="#i-sliders"></use></svg></span>
+            <div><strong>配置集中管理</strong><span>搜索、修改、校验，一次完成</span></div>
+          </li>
+        </ul>
+        <div class="auth-stream" aria-hidden="true">
+          <div class="auth-stream-head">
+            <span class="live-tag"><i></i> LIVE</span>
+            <span class="auth-stream-name">live / studio</span>
+            <span class="auth-stream-codec">WebRTC · H.264</span>
+          </div>
+          <div class="auth-wave">
+            <i style="--h:26%"></i><i style="--h:54%"></i><i style="--h:78%"></i><i style="--h:42%"></i><i style="--h:88%"></i><i style="--h:62%"></i><i style="--h:34%"></i><i style="--h:72%"></i><i style="--h:50%"></i><i style="--h:82%"></i><i style="--h:46%"></i><i style="--h:68%"></i><i style="--h:30%"></i><i style="--h:58%"></i><i style="--h:76%"></i><i style="--h:40%"></i><i style="--h:84%"></i><i style="--h:52%"></i><i style="--h:28%"></i><i style="--h:64%"></i><i style="--h:48%"></i><i style="--h:74%"></i><i style="--h:36%"></i><i style="--h:60%"></i>
+          </div>
+          <div class="auth-stream-foot"><span>1080p</span><span>25 fps</span><span><i class="signal-dot"></i> 稳定连接</span></div>
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-card-icon"><svg class="icon"><use href="#i-key"></use></svg></div>
+        <h2>连接到你的 MediaServer</h2>
+        <p class="auth-card-desc">输入 API Secret 以解锁控制台。密钥只会保存在当前浏览器中，不会上传到其他地方。</p>
+        <form id="authForm" novalidate>
+          <label class="auth-label" for="authInput">API Secret</label>
+          <div class="auth-input-wrap">
+            <svg class="icon auth-input-icon"><use href="#i-lock"></use></svg>
+            <input id="authInput" name="secret" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="粘贴 config.ini 中的 secret" aria-describedby="authError">
+            <button type="button" class="auth-eye" id="authToggle" aria-label="显示密钥" aria-pressed="false">
+              <svg class="icon"><use href="#i-eye"></use></svg>
+            </button>
+          </div>
+          <div class="auth-error" id="authError" role="alert" hidden></div>
+          <button type="submit" class="btn btn-primary auth-submit" id="authSubmit">
+            <span>进入控制台</span>
+            <svg class="icon"><use href="#i-arrow-right"></use></svg>
+          </button>
+        </form>
+        <div class="auth-help">
+          <strong>在哪里找到 API Secret？</strong>
+          <ol>
+            <li>打开 MediaServer 所在目录的 <code>config.ini</code></li>
+            <li>找到 <code>[api]</code> 段下的 <code>secret=</code></li>
+            <li>复制等号后面的完整字符串，粘贴到上方</li>
+          </ol>
+          <p>首次启动时，ZLMediaKit 会把默认密钥替换成随机生成的 32 位密钥并写回配置文件。</p>
+        </div>
+        <p class="auth-footnote"><svg class="icon"><use href="#i-info"></use></svg> 也可以使用 <code>?secret=你的密钥</code> 链接直接进入</p>
+      </div>
+    </div>
+  </section>
+
+  <div id="modalRoot"></div>
+  <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
+  <noscript><div class="noscript">ZLMediaKit 控制台需要启用 JavaScript 才能运行。</div></noscript>
+  <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
